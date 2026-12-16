@@ -1,0 +1,88 @@
+{
+  "klein_unet": {
+    "class_type": "UNETLoader",
+    "_meta": { "title": "Load FLUX.2 Klein 4B" },
+    "inputs": { "unet_name": "flux-2-klein-4b-fp8.safetensors", "weight_dtype": "default" }
+  },
+  "klein_text_encoder": {
+    "class_type": "CLIPLoader",
+    "_meta": { "title": "Load Qwen3 4B text encoder" },
+    "inputs": { "clip_name": "qwen_3_4b.safetensors", "type": "flux2", "device": "default" }
+  },
+  "klein_vae": {
+    "class_type": "VAELoader",
+    "_meta": { "title": "Load FLUX.2 VAE" },
+    "inputs": { "vae_name": "flux2-vae.safetensors" }
+  },
+  "prompt": {
+    "class_type": "CLIPTextEncode",
+    "_meta": { "title": "Prompt" },
+    "inputs": { "text": "", "clip": ["klein_text_encoder", 0] }
+  },
+  "reference": {
+    "class_type": "LoadImage",
+    "_meta": { "title": "Reference image (the character to keep)" },
+    "inputs": { "image": "reference.png" }
+  },
+  "reference_encode": {
+    "class_type": "VAEEncode",
+    "_meta": { "title": "Encode the reference" },
+    "inputs": { "pixels": ["reference", 0], "vae": ["klein_vae", 0] }
+  },
+  "reference_conditioning": {
+    "class_type": "ReferenceLatent",
+    "_meta": { "title": "Attach the reference to the prompt (identity lock)" },
+    "inputs": { "conditioning": ["prompt", 0], "latent": ["reference_encode", 0] }
+  },
+  "negative": {
+    "class_type": "ConditioningZeroOut",
+    "_meta": { "title": "Zeroed negative (the distilled model needs none)" },
+    "inputs": { "conditioning": ["prompt", 0] }
+  },
+  "latent": {
+    "class_type": "EmptyFlux2LatentImage",
+    "_meta": { "title": "Canvas size" },
+    "inputs": { "width": 736, "height": 1312, "batch_size": 1 }
+  },
+  "sigmas": {
+    "class_type": "Flux2Scheduler",
+    "_meta": { "title": "Steps (4 for the distilled model)" },
+    "inputs": { "steps": 4, "width": 736, "height": 1312 }
+  },
+  "sampler": {
+    "class_type": "KSamplerSelect",
+    "_meta": { "title": "Sampler" },
+    "inputs": { "sampler_name": "euler" }
+  },
+  "noise": {
+    "class_type": "RandomNoise",
+    "_meta": { "title": "Seed" },
+    "inputs": { "noise_seed": 1 }
+  },
+  "guider": {
+    "class_type": "CFGGuider",
+    "_meta": { "title": "Guider (CFG 1 for the distilled model)" },
+    "inputs": { "model": ["klein_unet", 0], "positive": ["reference_conditioning", 0], "negative": ["negative", 0], "cfg": 1.0 }
+  },
+  "sample": {
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": { "title": "Sample" },
+    "inputs": {
+      "noise": ["noise", 0],
+      "guider": ["guider", 0],
+      "sampler": ["sampler", 0],
+      "sigmas": ["sigmas", 0],
+      "latent_image": ["latent", 0]
+    }
+  },
+  "decode": {
+    "class_type": "VAEDecode",
+    "_meta": { "title": "Decode" },
+    "inputs": { "samples": ["sample", 0], "vae": ["klein_vae", 0] }
+  },
+  "save": {
+    "class_type": "SaveImage",
+    "_meta": { "title": "Save image" },
+    "inputs": { "filename_prefix": "lavs/reference", "images": ["decode", 0] }
+  }
+}

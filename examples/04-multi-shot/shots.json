@@ -1,0 +1,23 @@
+{
+  "first_image": "../01-text-to-keyframe/keyframe.png",
+  "size": "704x1280",
+  "style": "Premium 3D animated feature-film look, soft fur, warm morning light in a greenhouse. A small fox cub in a green gardening apron stands behind a wooden potting bench; a terracotta pot stands on the bench in front of it. Static locked camera, same framing and same lighting the whole time, smooth continuous motion, no cuts, no zoom, no pan. LANGUAGE RULE: every spoken word is English.",
+  "shots": [
+    {
+      "frames": 107,
+      "seed": 41,
+      "prompt": "The fox tilts the blue watering can and pours a little water onto the tiny sprout in the pot; water trickles into the soil. Looking down at the sprout, the fox says in a bright, friendly, young voice: \"Good morning, little sprout! Time to grow.\" Natural lip-sync. The fox speaks exactly one line, then stays silent with its mouth closed and watches the pot. Sound: water trickling, quiet greenhouse ambience, no music."
+    },
+    {
+      "frames": 107,
+      "seed": 42,
+      "prompt": "The tiny sprout in the pot starts to grow quickly: the stem stretches upward, new leaves unfold, and it becomes a tall sunflower with a big yellow bloom that opens beside the fox. The fox puts the watering can down on the bench, leans back and looks up at the flower with huge eyes. Amazed, it says in a bright, friendly, young voice: \"Whoa! That was fast!\" Natural lip-sync. The fox speaks exactly one line, then stays silent with its mouth open in wonder. Sound: a soft stretching and rustling of leaves, quiet greenhouse ambience, no music.",
+      "last_image": "target_shot2.png"
+    },
+    {
+      "frames": 124,
+      "seed": 43,
+      "prompt": "The tall sunflower slowly bends its big yellow bloom down towards the fox and gently nudges the fox on the nose. The fox giggles, scrunches its nose and says in a bright, friendly, young voice: \"Okay, okay! You're welcome!\" Natural lip-sync. The fox speaks exactly one line, then laughs softly without words while the sunflower sways. Sound: a soft rustle, the fox giggling, quiet greenhouse ambience, no music."
+    }
+  ]
+}

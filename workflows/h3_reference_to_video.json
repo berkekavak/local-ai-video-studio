@@ -1,0 +1,150 @@
+{
+  "h3_ref_unet": {
+    "class_type": "UnetLoaderGGUF",
+    "_meta": { "title": "Load MiniMax H3 reference model (GGUF)" },
+    "inputs": { "unet_name": "minimax_h3_ref2va-Q5_K_M.gguf" }
+  },
+  "shift": {
+    "class_type": "MiniMaxH3SigmaShift",
+    "_meta": { "title": "Video / audio flow shift" },
+    "inputs": { "model": ["h3_ref_unet", 0], "shift_video": 12.0, "shift_audio": 3.0 }
+  },
+  "attention": {
+    "class_type": "ModelAttentionBackend",
+    "_meta": { "title": "Attention backend" },
+    "inputs": { "model": ["shift", 0], "attention": "comfy kitchen attention" }
+  },
+  "h3_turbo_lora": {
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": { "title": "Turbo LoRA (8 steps instead of 25)" },
+    "inputs": {
+      "model": ["attention", 0],
+      "lora_name": "minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors",
+      "strength_model": 1.0
+    }
+  },
+  "h3_text_encoder": {
+    "class_type": "CLIPLoader",
+    "_meta": { "title": "Load H3 text encoder (Qwen3-VL 32B)" },
+    "inputs": { "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors", "type": "minimax", "device": "default" }
+  },
+  "text_memory": {
+    "class_type": "H3RelayTextMemory",
+    "_meta": { "title": "Text encoder memory policy (h3-relay)" },
+    "inputs": { "clip": ["h3_text_encoder", 0] }
+  },
+  "h3_video_vae": {
+    "class_type": "VAELoader",
+    "_meta": { "title": "Load H3 video VAE" },
+    "inputs": { "vae_name": "minimax_h3_video_vae_fp16.safetensors" }
+  },
+  "h3_audio_vae": {
+    "class_type": "VAELoader",
+    "_meta": { "title": "Load H3 audio VAE" },
+    "inputs": { "vae_name": "minimax_h3_audio_vae_fp32.safetensors" }
+  },
+  "picture1": {
+    "class_type": "LoadImage",
+    "_meta": { "title": "<Picture 1> (more pictures and <Audio 1> are added by the recipe)" },
+    "inputs": { "image": "picture1.png" }
+  },
+  "conditioning": {
+    "class_type": "MiniMaxH3ReferenceToVideo",
+    "_meta": { "title": "Prompt with <Picture N> / <Audio N> tags, size, length, references" },
+    "inputs": {
+      "clip": ["text_memory", 0],
+      "vae": ["h3_video_vae", 0],
+      "audio_vae": ["h3_audio_vae", 0],
+      "prompt": "",
+      "width": 704,
+      "height": 1280,
+      "length": 124,
+      "ref_image_size": "match",
+      "ref_images.ref_image_0": ["picture1", 0]
+    }
+  },
+  "guide": {
+    "class_type": "MiniMaxH3AddGuide",
+    "_meta": { "title": "Anchor <Picture 1> as frame 0 (removed by the recipe in reference-only mode)" },
+    "inputs": {
+      "positive": ["conditioning", 0],
+      "latent": ["conditioning", 1],
+      "frame_idx": 0,
+      "image": ["picture1", 0],
+      "vae": ["h3_video_vae", 0]
+    }
+  },
+  "sampling_memory": {
+    "class_type": "H3RelaySamplingMemory",
+    "_meta": { "title": "Sampling memory policy (h3-relay)" },
+    "inputs": {
+      "model": ["h3_turbo_lora", 0],
+      "latent": ["conditioning", 1],
+      "conditioning": ["guide", 0],
+      "activation_memory_gib": 10.0
+    }
+  },
+  "noise": {
+    "class_type": "RandomNoise",
+    "_meta": { "title": "Seed" },
+    "inputs": { "noise_seed": 1 }
+  },
+  "guider": {
+    "class_type": "CFGGuider",
+    "_meta": { "title": "Guider (CFG 1)" },
+    "inputs": { "model": ["sampling_memory", 0], "positive": ["guide", 0], "negative": ["guide", 0], "cfg": 1.0 }
+  },
+  "sampler": {
+    "class_type": "KSamplerSelect",
+    "_meta": { "title": "Sampler" },
+    "inputs": { "sampler_name": "er_sde" }
+  },
+  "schedule": {
+    "class_type": "BasicScheduler",
+    "_meta": { "title": "Steps" },
+    "inputs": { "model": ["h3_turbo_lora", 0], "scheduler": "normal", "steps": 8, "denoise": 1.0 }
+  },
+  "sample": {
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": { "title": "Sample video and audio together" },
+    "inputs": {
+      "noise": ["noise", 0],
+      "guider": ["guider", 0],
+      "sampler": ["sampler", 0],
+      "sigmas": ["schedule", 0],
+      "latent_image": ["conditioning", 1]
+    }
+  },
+  "separate": {
+    "class_type": "LTXVSeparateAVLatent",
+    "_meta": { "title": "Split the video and audio latents" },
+    "inputs": { "av_latent": ["sample", 0] }
+  },
+  "decode": {
+    "class_type": "VAEDecode",
+    "_meta": { "title": "Decode video" },
+    "inputs": { "samples": ["separate", 0], "vae": ["h3_video_vae", 0] }
+  },
+  "decode_audio": {
+    "class_type": "VAEDecodeAudio",
+    "_meta": { "title": "Decode audio" },
+    "inputs": { "samples": ["separate", 1], "vae": ["h3_audio_vae", 0] }
+  },
+  "video": {
+    "class_type": "CreateVideo",
+    "_meta": { "title": "Mux video and audio" },
+    "inputs": { "images": ["decode", 0], "fps": 24.0, "audio": ["decode_audio", 0] }
+  },
+  "save": {
+    "class_type": "SaveVideo",
+    "_meta": { "title": "Save video" },
+    "inputs": {
+      "video": ["video", 0],
+      "filename_prefix": "lavs/h3ref",
+      "format": "mp4",
+      "format.codec": "h264",
+      "format.codec.encoding": "re-encode",
+      "format.codec.encoding.crf": 16
+    }
+  }
+}

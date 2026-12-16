@@ -1,0 +1,39 @@
+{
+  "_help": "Copy this file to settings.json and edit the copy. Keys that start with an underscore are notes and are ignored.",
+
+  "comfyui": {
+    "base_url": "http://127.0.0.1:8188",
+    "timeout_sec": 28800,
+    "poll_interval_sec": 2.0,
+
+    "_auto_launch": "Set auto_launch to true and fill in comfyui_dir and python_exe to let the recipes start ComfyUI when it is not running.",
+    "auto_launch": false,
+    "comfyui_dir": "",
+    "python_exe": "",
+    "launch_flags": ["--preview-method", "auto"]
+  },
+
+  "_ffmpeg_dir": "Folder with ffmpeg and ffprobe. Leave empty to use PATH.",
+  "ffmpeg_dir": "",
+
+  "_models": "File names as they appear in your ComfyUI model folders. Change these if you downloaded another quantization.",
+  "models": {
+    "klein_unet": "flux-2-klein-4b-fp8.safetensors",
+    "klein_text_encoder": "qwen_3_4b.safetensors",
+    "klein_vae": "flux2-vae.safetensors",
+    "h3_i2v_unet": "minimax_h3_fl2va-Q6_K.gguf",
+    "h3_ref_unet": "minimax_h3_ref2va-Q5_K_M.gguf",
+    "h3_text_encoder": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+    "h3_video_vae": "minimax_h3_video_vae_fp16.safetensors",
+    "h3_audio_vae": "minimax_h3_audio_vae_fp32.safetensors",
+    "h3_turbo_lora": "minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors",
+    "h3_swap_lora": "h3_character_swap_v1.5.safetensors",
+    "sam": "sam3.1_multiplex_fp16.safetensors"
+  },
+
+  "_upscale": "The AI upscaler runs in a separate process with a Python that has torch and spandrel (the ComfyUI Python has both). Empty values fall back to comfyui.python_exe and <comfyui_dir>/models/upscale_models.",
+  "upscale": {
+    "python_exe": "",
+    "model_dir": ""
+  }
+}

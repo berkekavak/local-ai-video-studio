@@ -1,0 +1,127 @@
+{
+  "groups": {
+    "image": "FLUX.2 Klein 4B: recipes 1 and 3 (text to keyframe, character reference)",
+    "video": "MiniMax H3 image-to-video: recipes 2 and 4 (image to video, multi-shot)",
+    "reference": "MiniMax H3 reference model, turbo LoRA, swap LoRA, SAM 3.1: recipes 5, 6 and 7",
+    "upscale": "optional 2x AI upscalers for the finishing step"
+  },
+  "files": [
+    {
+      "group": "image",
+      "file": "flux-2-klein-4b-fp8.safetensors",
+      "folder": "models/unet",
+      "url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8/resolve/main/flux-2-klein-4b-fp8.safetensors",
+      "size_gb": 4.1,
+      "license": "Apache-2.0",
+      "bytes": 4070624520
+    },
+    {
+      "group": "image",
+      "file": "qwen_3_4b.safetensors",
+      "folder": "models/text_encoders",
+      "url": "https://huggingface.co/Comfy-Org/flux2-klein-4B/resolve/main/split_files/text_encoders/qwen_3_4b.safetensors",
+      "size_gb": 8.0,
+      "license": "Apache-2.0",
+      "bytes": 8044982048
+    },
+    {
+      "group": "image",
+      "file": "flux2-vae.safetensors",
+      "folder": "models/vae",
+      "url": "https://huggingface.co/Comfy-Org/flux2-dev/resolve/main/split_files/vae/flux2-vae.safetensors",
+      "size_gb": 0.34,
+      "license": "Apache-2.0",
+      "bytes": 336213556
+    },
+    {
+      "group": "video",
+      "file": "minimax_h3_fl2va-Q6_K.gguf",
+      "folder": "models/unet",
+      "url": "https://huggingface.co/vantagewithai/MiniMax-H3-comfyUI-GGUF/resolve/main/fl2va/minimax_h3_fl2va-Q6_K.gguf",
+      "size_gb": 28.2,
+      "license": "MiniMax H3 Community License",
+      "bytes": 28219050176
+    },
+    {
+      "group": "video",
+      "file": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "folder": "models/text_encoders",
+      "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "size_gb": 15.7,
+      "license": "Apache-2.0 (Qwen3-VL), distributed with MiniMax H3",
+      "bytes": 15687142551
+    },
+    {
+      "group": "video",
+      "file": "minimax_h3_video_vae_fp16.safetensors",
+      "folder": "models/vae",
+      "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_fp16.safetensors",
+      "size_gb": 5.2,
+      "license": "MiniMax H3 Community License",
+      "bytes": 5207808496
+    },
+    {
+      "group": "video",
+      "file": "minimax_h3_audio_vae_fp32.safetensors",
+      "folder": "models/vae",
+      "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors",
+      "size_gb": 0.61,
+      "license": "MiniMax H3 Community License",
+      "bytes": 605254808
+    },
+    {
+      "group": "reference",
+      "file": "minimax_h3_ref2va-Q5_K_M.gguf",
+      "folder": "models/unet",
+      "url": "https://huggingface.co/vantagewithai/MiniMax-H3-comfyUI-GGUF/resolve/main/ref2va/minimax_h3_ref2va-Q5_K_M.gguf",
+      "size_gb": 23.9,
+      "license": "MiniMax H3 Community License",
+      "bytes": 23932765376
+    },
+    {
+      "group": "reference",
+      "file": "minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors",
+      "folder": "models/loras",
+      "url": "https://huggingface.co/lightx2v/Minimax-h3-Turbo/resolve/main/minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors",
+      "size_gb": 2.0,
+      "license": "MiniMax H3 Community License",
+      "bytes": 1956193000
+    },
+    {
+      "group": "reference",
+      "file": "h3_character_swap_v1.5.safetensors",
+      "folder": "models/loras",
+      "url": "https://huggingface.co/akatz-ai/MiniMax-H3-Character-Swap-LoRA/resolve/main/h3_character_swap_v1.5.safetensors",
+      "size_gb": 0.16,
+      "license": "MiniMax H3 Community License",
+      "bytes": 155110792
+    },
+    {
+      "group": "reference",
+      "file": "sam3.1_multiplex_fp16.safetensors",
+      "folder": "models/checkpoints",
+      "url": "https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors",
+      "size_gb": 1.7,
+      "license": "SAM License",
+      "bytes": 1745546848
+    },
+    {
+      "group": "upscale",
+      "file": "2xNomosUni_span_multijpg.safetensors",
+      "folder": "models/upscale_models",
+      "url": "https://github.com/Phhofm/models/releases/download/2xNomosUni_span_multijpg/2xNomosUni_span_multijpg.safetensors",
+      "size_gb": 0.0,
+      "license": "CC BY 4.0",
+      "bytes": 4461056
+    },
+    {
+      "group": "upscale",
+      "file": "RealESRGAN_x2plus.pth",
+      "folder": "models/upscale_models",
+      "url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.1/RealESRGAN_x2plus.pth",
+      "size_gb": 0.07,
+      "license": "BSD-3-Clause",
+      "bytes": 67061725
+    }
+  ]
+}
