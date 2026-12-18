@@ -1,4 +1,4 @@
-# Local AI Video Studio: free, offline, no subscription
+# Local AI Video Studio. Free, offline, no subscription
 
 *A film studio that lives rent-free on your GPU.*
 
