@@ -106,9 +106,23 @@ The image takes about 10 seconds the first time and 4 seconds after that. The vi
 
 Optional: copy `config/settings.example.json` to `config/settings.json` to change the server address, let the recipes start ComfyUI themselves, or use other model files.
 
+### Voice clone setup (optional, recipe 8)
+
+The voice clone recipe does not use ComfyUI. It runs [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) in a Python environment of its own, so its packages stay apart from everything else:
+
+```
+python -m venv .venv-voice
+.venv-voice\Scripts\pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu128
+.venv-voice\Scripts\pip install voxcpm faster-whisper psutil imageio-ffmpeg
+```
+
+Then copy `config/settings.example.json` to `config/settings.json` and set `"voice": {"python_exe": ".venv-voice/Scripts/python.exe"}`. From then on `python recipes/voice_clone.py ...` starts itself in that environment, and `python tools/check_setup.py` shows `voice  : ready`.
+
+`cu128` is the torch build for RTX 50 cards; pick the one for your GPU. VoxCPM asks for Python 3.10 to 3.12. Tested with Python 3.12, torch 2.11, voxcpm 2.0.3 and faster-whisper 1.2.1. The first run downloads the model (7.2 GB) into the Hugging Face cache; after that the recipe also runs with `HF_HUB_OFFLINE=1`. [Example 8](examples/08-voice-clone) walks through cloning your own voice.
+
 ## What can it make?
 
-Seven recipes. Each is one file with one job and takes `--prompt`, `--image`, `--out` style arguments (`--help` shows all of them). Every example folder holds the inputs, the prompt and the exact command, and all but the multi-shot one the output.
+Eight recipes. Each is one file with one job and takes `--prompt`, `--image`, `--out` style arguments (`--help` shows all of them). Every example folder holds the inputs, the prompt and the exact command, and all but the multi-shot one the output.
 
 | # | Recipe | What it does | Example |
 |---|---|---|---|
@@ -119,8 +133,9 @@ Seven recipes. Each is one file with one job and takes `--prompt`, `--image`, `-
 | 5 | [`voice_reference.py`](recipes/voice_reference.py) | A character speaks with the voice of an audio sample | <a href="examples/05-voice-reference"><img src="examples/05-voice-reference/local-ai-video-voice-reference-example.gif" width="90" alt="Local AI video example of a voice reference: the character speaks with a sampled voice"></a> |
 | 6 | [`blockout_to_scene.py`](recipes/blockout_to_scene.py) | A rough previz clip with a mannequin becomes a realistic scene | <a href="examples/06-blockout-to-scene"><img src="examples/06-blockout-to-scene/local-ai-video-blockout-to-scene-example.gif" width="180" alt="Previz mannequin clip and the realistic scene generated from it, side by side"></a> |
 | 7 | [`character_swap.py`](recipes/character_swap.py) | Replace a person, or only the head, in an existing clip | <a href="examples/07-character-swap"><img src="examples/07-character-swap/local-ai-video-character-swap-example.gif" width="180" alt="Head swap in a video, before and after, with AI-generated characters"></a> |
+| 8 | [`voice_clone.py`](recipes/voice_clone.py) | A new line spoken in the voice of a sample, for example your own. Audio only; recipe 5 lip-syncs a character to it | <a href="examples/08-voice-clone">sample and cloned line (wav)</a> |
 
-Helpers in [`tools/`](tools): `finish.py` (60 fps, 1080x1920, loudness, optional AI upscale), `make_blockout.py` (demo previz clip without any 3D software), `check_setup.py`, `download_models.py`, `measurements_table.py`.
+Helpers in [`tools/`](tools): `finish.py` (60 fps, 1080x1920, loudness, optional AI upscale), `make_blockout.py` (demo previz clip without any 3D software), `prepare_voice.py` (cut a voice sample out of a recording), `check_setup.py`, `download_models.py`, `measurements_table.py`.
 
 What months of trial and error taught about prompts, memory and failure modes is written down in [`docs/LESSONS.md`](docs/LESSONS.md). Read it before your first long render.
 
@@ -129,9 +144,9 @@ What months of trial and error taught about prompts, memory and failure modes is
 
 ```
 recipes/     one file per job; start here
-src/         ComfyUI client, image and video generation, joining, finishing, upscaling
+src/         ComfyUI client, image and video generation, joining, finishing, upscaling, voice environment
 workflows/   the ComfyUI API graphs the recipes send
-tools/       setup check, model download, finishing, demo blockout, measurement table
+tools/       setup check, model download, finishing, demo blockout, voice sample, measurement table
 examples/    inputs, prompts, commands and outputs for each recipe
 docs/        LESSONS.md and MEASUREMENTS.md
 config/      settings.example.json (server address, model file names)
@@ -153,10 +168,12 @@ Real runs on one machine: RTX 5060 Ti 16 GB, 32 GB RAM, Windows 11, ComfyUI 0.44
 | 5 | `voice_reference` | 704x1280 | 4.5 s (107 frames) | 8 | 8.6 min | 13.9 GB | 31.1 GB |
 | 6 | `blockout_to_scene` | 512x928 (480p) | 3.0 s | 8 | 7.1 min | 13.7 GB | 31.1 GB |
 | 7 | `character_swap`, head | 512x960 (480p) | 5.2 s | 8 | 12.9 min (mask preview: 32 s) | 13.8 GB | 31.1 GB |
+| 8 | `voice_clone` | audio only | 4 takes of a 3.5 s line | 16 | 43 s, transcript check included | 8.4 GB | 15.8 GB |
 
 How to read this:
 - **Peak VRAM** is the total in use on the GPU, other programs included. ComfyUI fills the card and keeps the rest of the model in RAM, so this is what the job used on a 16 GB card, not the minimum it needs.
 - **Peak RAM** is system-wide. The video recipes use all 32 GB.
+- Row 8 ran without ComfyUI. Before the job 2.5 GB of VRAM and 8.0 GB of RAM were already in use, so the voice model itself took about 6 GB of VRAM.
 - These runs were made with a normal desktop session open (browser, editor, chat apps). A freshly booted machine has more free memory.
 - Every recipe appends its own numbers to `output/measurements.jsonl`. `python tools/measurements_table.py` prints the table for your machine. The full log of this table is in [`docs/MEASUREMENTS.md`](docs/MEASUREMENTS.md).
 
@@ -171,6 +188,7 @@ The code in this repo is MIT. It ships no model weights. You download each model
 | [H3 Turbo LoRA](https://huggingface.co/lightx2v/Minimax-h3-Turbo) (lightx2v) | `minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors` | 8-step sampling (recipes 5 to 7) | Same MiniMax H3 license. |
 | [H3 Character Swap LoRA](https://huggingface.co/akatz-ai/MiniMax-H3-Character-Swap-LoRA) (Akatz Labs) | `h3_character_swap_v1.5.safetensors` | Recipes 6, 7 | Same MiniMax H3 license. |
 | [SAM 3.1](https://huggingface.co/Comfy-Org/sam3.1) (Meta) | `sam3.1_multiplex_fp16.safetensors` | Masks (recipe 7) | [SAM License](https://github.com/facebookresearch/sam3/blob/main/LICENSE). Commercial use allowed; no military or weapons use. |
+| [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) (OpenBMB) | downloaded by the `voxcpm` package on first use, 7.2 GB | Voice clone (recipe 8) | Apache-2.0. Commercial use allowed. The model card forbids impersonation, fraud and disinformation and asks you to label generated audio. |
 | [Real-ESRGAN x2plus](https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.2.1) | `RealESRGAN_x2plus.pth` | Optional upscale | BSD-3-Clause. |
 | [2xNomosUni span multijpg](https://github.com/Phhofm/models/releases/tag/2xNomosUni_span_multijpg) | `2xNomosUni_span_multijpg.safetensors` | Optional upscale | CC BY 4.0. |
 
@@ -181,7 +199,7 @@ The code in this repo is MIT. It ships no model weights. You download each model
 - **Outputs.** MiniMax claims no rights over what you generate.
 - **Acceptable use.** Among other rules: content you publish must be clearly marked as machine-generated, you may not impersonate a person without their consent, and you may not use outputs to train other AI models.
 
-Software this repo talks to but does not include: [ComfyUI](https://github.com/Comfy-Org/ComfyUI) (GPL-3.0), [ComfyUI-GGUF](https://github.com/city96/ComfyUI-GGUF) (Apache-2.0), [h3-relay](https://github.com/akatz-ai/h3-relay) (GPL-3.0). The file `workflows/h3_character_swap.json` is adapted from an example workflow of h3-relay and is therefore distributed under GPL-3.0; see [`workflows/NOTICE.md`](workflows/NOTICE.md).
+Software this repo talks to but does not include: [ComfyUI](https://github.com/Comfy-Org/ComfyUI) (GPL-3.0), [ComfyUI-GGUF](https://github.com/city96/ComfyUI-GGUF) (Apache-2.0), [h3-relay](https://github.com/akatz-ai/h3-relay) (GPL-3.0), [VoxCPM](https://github.com/OpenBMB/VoxCPM) (Apache-2.0), [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (MIT). The file `workflows/h3_character_swap.json` is adapted from an example workflow of h3-relay and is therefore distributed under GPL-3.0; see [`workflows/NOTICE.md`](workflows/NOTICE.md).
 
 ## FAQ
 
@@ -207,7 +225,11 @@ On an RTX 5060 Ti 16 GB with 32 GB RAM, measured: a 5.2 second clip at 704x1280 
 
 ### Does it generate sound and speech?
 
-Yes. MiniMax H3 generates the picture and the soundtrack together: spoken lines with lip-sync, ambience and effects, all from the prompt. We have used it in English, German and Turkish. You can also give it a voice sample to speak with (recipe 5) or a recording of the line to lip-sync to.
+Yes. MiniMax H3 generates the picture and the soundtrack together: spoken lines with lip-sync, ambience and effects, all from the prompt. We have used it in English, German and Turkish. You can also give it a voice sample to speak with (recipe 5) or a recording of the line to lip-sync to. Recipe 8 makes such a line in a cloned voice.
+
+### Can it clone my voice?
+
+Yes, locally and without training. Record 10 to 15 seconds with your phone, cut a sample with `tools/prepare_voice.py`, and `recipes/voice_clone.py` speaks any new line in that voice in under a minute (VoxCPM2, 30 languages according to its model card; we used English and Turkish). `voice_reference.py --line-audio` then makes a character lip-sync to the line. The steps are in [example 8](examples/08-voice-clone). Only clone your own voice or one you have permission to use.
 
 ### How is this different from ComfyUI workflows or cloud video tools?
 
@@ -220,14 +242,14 @@ Related projects, checked on December 8, 2026. They are good; pick the one that 
 | Project | What it does | How this repo differs |
 |---|---|---|
 | [Shenrui-Ma/video-regen-recipes](https://github.com/Shenrui-Ma/video-regen-recipes) | Agent-guided recipes that rebuild ready-made anime video templates on local H3 (Chinese docs) | English, general-purpose building blocks instead of templates, measured on 16 GB |
-| [jlucasmcrell/ComfyUI-H3-Multishot](https://github.com/jlucasmcrell/ComfyUI-H3-Multishot) | ComfyUI node pack that chains H3 shots into one continuous take | Scripts instead of nodes; multi-shot is one of seven recipes here |
+| [jlucasmcrell/ComfyUI-H3-Multishot](https://github.com/jlucasmcrell/ComfyUI-H3-Multishot) | ComfyUI node pack that chains H3 shots into one continuous take | Scripts instead of nodes; multi-shot is one of eight recipes here |
 | [Tomiigo/minimax-h3-16gb](https://github.com/Tomiigo/minimax-h3-16gb) | Measured notes on running H3 with little VRAM | Not one technique but an end-to-end recipe set |
 | [modimorph/onegpu-longvideo](https://github.com/modimorph/onegpu-longvideo) | Long single-take video with native audio on one consumer GPU | Short multi-shot production and character work instead of one long take |
 | [MoneyPrinterTurbo](https://github.com/harry0703/MoneyPrinterTurbo), [OpenMontage](https://github.com/OpenMontageInc/OpenMontage) and similar | Orchestration from a topic to a finished video | They mostly call cloud models; this is the local generation layer underneath |
 
 ## Responsible use
 
-The character swap, blockout and voice reference recipes can put a face or a voice into a video. Use them only with your own image and voice, or with people who have given you clear permission. Do not use them on copyrighted film or series footage, and do not use them to impersonate anyone. Mark what you publish as AI-generated; the model license requires it. All example characters in this repo are fictional and AI-generated.
+The character swap, blockout, voice reference and voice clone recipes can put a face or a voice into a video. Use them only with your own image and voice, or with people who have given you clear permission. Do not use them on copyrighted film or series footage, and do not use them to impersonate anyone. Mark what you publish as AI-generated; the model license requires it. All example characters in this repo are fictional and AI-generated.
 
 ---
 

@@ -14,11 +14,12 @@ Contents: [Memory](#1-memory-is-the-real-limit) ·
 [Keyframes](#6-keyframes) ·
 [Multi-shot](#7-chaining-shots) ·
 [Voice and references](#8-reference-mode-voices-faces-locations) ·
-[Character swap](#9-character-swap) ·
-[Blockout](#10-blockout-to-scene) ·
-[Finishing](#11-finishing-and-upscaling) ·
-[Operations](#12-running-long-renders) ·
-[Checklist](#13-checklist-before-you-call-a-shot-done)
+[Voice clone](#9-voice-clone) ·
+[Character swap](#10-character-swap) ·
+[Blockout](#11-blockout-to-scene) ·
+[Finishing](#12-finishing-and-upscaling) ·
+[Operations](#13-running-long-renders) ·
+[Checklist](#14-checklist-before-you-call-a-shot-done)
 
 ---
 
@@ -252,7 +253,66 @@ Notes:
 - A render size that is not exactly 9:16 (736x1344 is not) needs a first
   frame cropped to that ratio. A stretched frame makes faces 2 to 3% narrower.
 
-## 9. Character swap
+## 9. Voice clone
+
+`recipes/voice_clone.py` speaks a new line in the voice of a sample. It uses
+VoxCPM2, a text-to-speech model that runs in its own Python environment and
+not in ComfyUI. The result is a wav file; `voice_reference.py --line-audio`
+makes a character lip-sync to it.
+
+**Three ways to give a character a voice, best first**
+- **Record the line yourself** and pass it as `--line-audio` (section 8). The
+  intonation is real.
+- **Clone the voice** (this recipe) for lines the person cannot record. It
+  follows a voice more closely than the video model's own voice reference.
+  Measured with a real voice, a 12 second phone recording, and a
+  speaker-similarity model (Resemblyzer): two parts of the real recording
+  score 0.94 against each other, a different voice 0.57, the cloned takes of
+  a 4 second sentence 0.86 to 0.92 and of a 2 second question 0.77 to 0.81.
+  The score is a rough guide. Choose by ear.
+- **`voice_reference.py --voice`** copies the timbre roughly while it
+  generates picture and speech in one step. It is enough to keep one voice
+  across shots.
+
+**The sample**
+- 8 to 15 seconds, one speaker. What worked: the phone's own microphone in a
+  quiet room, saved as a normal recording. We did not use headset microphones
+  or voice messages from chat apps, which compress the sound.
+- Put different kinds of sentences into it: a statement, a question, an
+  exclamation.
+- No music or noise under the voice. `tools/prepare_voice.py` prints how far
+  the pauses are below the speech; in our samples they were 55 and 57 dB
+  apart.
+- **The transcript has to be exact.** The model continues the sample from its
+  words. The speech recognition draft of a 12 second Turkish sample had two
+  of 22 words wrong, so `prepare_voice.py` marks it as a draft: read it and
+  correct it.
+
+**Takes**
+- Make several takes and listen. The same sentence came out between 3.0 and
+  4.3 seconds long across six seeds: rhythm and melody change with the seed.
+- In our tests all 16 takes of three lines (English and Turkish) said the
+  right words. Hard words fail more often: in an earlier project a line with
+  an easily confused word was right in only about a third of the takes.
+- Clones tend to flatten the melody of a question or the stress of a
+  punchline. Listen to the end of questions; make more takes if it is flat.
+- The built-in check transcribes each take and compares the words. It catches
+  a wrong word. It does not hear a flat melody or a wrong stress, and it can
+  mishear a name and mark a good take as wrong.
+- Write numbers as words, so that the check compares like with like.
+
+**From the line to the video**
+- With `--line-audio` the clip carries the wav itself. In our test the audio
+  track of the clip was transcribed as the same sentence and its loudness
+  curve matched the wav with no offset.
+- Make the clip about as long as the line: a 3.5 second line in a 90 frame
+  clip (3.75 seconds). Write the line in the prompt as well, in quotes.
+- The voice model used about 6 GB of VRAM (8.4 GB in use on the card, 2.5 GB
+  of it by the desktop). **Do not run it while a render is running**, and if
+  ComfyUI still holds a model, free it first (`POST /free`) or close it.
+- The first run downloads the model, 7.2 GB on disk.
+
+## 10. Character swap
 
 `recipes/character_swap.py`: SAM 3.1 selects and tracks, H3 redraws.
 
@@ -294,7 +354,7 @@ Notes:
   49 minutes; 15 s at 768p about 125 minutes. Long clips need a long client
   timeout (the recipe sets 8 hours).
 
-## 10. Blockout to scene
+## 11. Blockout to scene
 
 A capsule mannequin on a flat background is enough to direct a shot.
 Three modes were tested on a 3 second clip at 480p (about 11 minutes each):
@@ -324,7 +384,7 @@ and motion guide"* and that *"nothing looks like 3D, CGI or a mannequin"*.
   flat blockout background says nothing about the place; with a short prompt
   it stayed a flat coloured wall.
 
-## 11. Finishing and upscaling
+## 12. Finishing and upscaling
 
 - **Order matters:** AI upscale on the 24 fps frames, then motion
   interpolation, then the final scale. Interpolating first multiplies the
@@ -350,7 +410,7 @@ and motion guide"* and that *"nothing looks like 3D, CGI or a mannequin"*.
 - For messaging apps a small copy is enough: H.264 high profile, 30 fps,
   CRF 23, faststart.
 
-## 12. Running long renders
+## 13. Running long renders
 
 - **Run ComfyUI as its own process**, not as a child of your script or
   terminal session. A render then survives when the script that queued it is
@@ -375,7 +435,7 @@ and motion guide"* and that *"nothing looks like 3D, CGI or a mannequin"*.
   memory nearly full the first sampling steps took 55 to 70 seconds each and
   later steps 14 seconds. Check free memory before you cancel.
 
-## 13. Checklist before you call a shot done
+## 14. Checklist before you call a shot done
 
 1. Contact sheet: one frame every half second in a strip. Look for a cut, a
    pan, an extra limb, a second mouth moving.

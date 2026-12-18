@@ -28,6 +28,8 @@ def describe(row: dict) -> tuple[str, str]:
         size = f"{row['resolution']}p"
     else:
         size = "-"
+    if "takes" in row:
+        return "audio only", f"{row['takes']} take{'s' if row['takes'] != 1 else ''}"
     if "frames" in row:
         length = f"{row['frames'] / 24:.1f} s ({row['frames']} frames)"
     elif "source_seconds" in row:

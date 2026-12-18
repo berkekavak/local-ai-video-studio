@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 .venv/
+.venv-voice/
 venv/
 
 # your machine-specific settings (copy of settings.example.json)

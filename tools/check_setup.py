@@ -3,7 +3,8 @@
     python tools/check_setup.py
 
 Asks the running ComfyUI server which node types and model files it has and
-prints, per recipe, what is ready and what is missing. Run it after the
+prints, per recipe, what is ready and what is missing. The voice clone recipe
+(8) is checked on its own line: it uses a separate Python, not ComfyUI. Run it after the
 install and whenever a recipe fails with an "unknown node" or "value not in
 list" error.
 """
@@ -12,11 +13,13 @@ from __future__ import annotations
 
 import argparse
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+import voice_env                                # noqa: E402
 import workflows                                # noqa: E402
 from comfy_client import ComfyClient            # noqa: E402
 from config import ffmpeg_exe, load_settings    # noqa: E402
@@ -66,6 +69,22 @@ def known_files(info: dict) -> set[str]:
     return names
 
 
+def voice_status(settings: dict) -> str:
+    """Recipe 8 does not use ComfyUI; it needs a Python that has voxcpm."""
+    python_exe = voice_env.voice_python(settings)
+    if not python_exe:
+        if voice_env.has("voxcpm"):
+            return "ready (8 voice_clone, this Python)"
+        return "not set up (optional, 8 voice_clone: README, 'Voice clone setup')"
+    try:
+        found = subprocess.run([python_exe, "-c", "import voxcpm"], capture_output=True,
+                               timeout=120).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return f"voice.python_exe cannot be run: {python_exe}"
+    return (f"ready (8 voice_clone, {python_exe})" if found
+            else f"voxcpm is NOT installed in {python_exe}")
+
+
 def main() -> None:
     argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
@@ -74,6 +93,7 @@ def main() -> None:
     client = ComfyClient(url)
     print(f"ffmpeg : {ffmpeg_exe(settings)}")
     print(f"ffprobe: {shutil.which('ffprobe') or 'NOT on PATH (recipes 6 and 7 need it)'}")
+    print(f"voice  : {voice_status(settings)}")
     if not client.is_up():
         raise SystemExit(f"ComfyUI: NOT reachable at {url}. Start it, then run this again.")
     stats = client.vram_stats()

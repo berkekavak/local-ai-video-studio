@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+**New recipe: voice clone**
+
+8. `voice_clone.py`: a new line spoken in the voice of a short sample, for
+   example your own (VoxCPM2, audio only, outside ComfyUI). It makes several
+   takes, transcribes each and keeps the best one that matches the text.
+   `voice_reference.py --line-audio` makes a character lip-sync to the result.
+
+- `tools/prepare_voice.py` cuts a sample out of a recording, reports how clean
+  it is and writes a transcript draft next to it
+- `tools/check_setup.py` shows whether the voice environment is ready
+- `voice.python_exe` in the settings (or `LAVS_VOICE_PYTHON`) names the
+  separate Python of the voice recipe
+- Example 8 with a walkthrough for cloning your own voice; `docs/LESSONS.md`
+  section 9; measurement row 8
+
 ## v0.1.0 (2026-12-08)
 
 First public release of Local AI Video Studio: a free, fully local AI video

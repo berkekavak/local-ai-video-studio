@@ -14,6 +14,7 @@ one shown; small differences between GPUs and versions are normal.
 | 5 | [`05-voice-reference`](05-voice-reference) | `voice_reference.py` | A character keeps her voice in a new shot |
 | 6 | [`06-blockout-to-scene`](06-blockout-to-scene) | `blockout_to_scene.py` | A mannequin previz clip becomes a realistic scene |
 | 7 | [`07-character-swap`](07-character-swap) | `character_swap.py` | The head of a person in a clip is replaced |
+| 8 | [`08-voice-clone`](08-voice-clone) | `voice_clone.py` | A new line in the voice of a sample, and how to clone your own voice |
 
 [`assets`](assets) holds the two characters shared by examples 5 to 7.
 

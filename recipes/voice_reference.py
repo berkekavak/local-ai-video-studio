@@ -17,6 +17,8 @@ Options:
                      15 s are used. Leave it out and H3 invents a voice.
     --line-audio X   a recording of the line itself. The clip then carries
                      exactly this audio and the model lip-syncs to it.
+                     recipes/voice_clone.py makes such a line in a cloned
+                     voice.
     --extra-ref X    more pictures (<Picture 2> ...): other angles of the
                      face, a costume, a location. Repeatable, up to 8.
     --ref-only       do not use <Picture 1> as the first frame; every picture

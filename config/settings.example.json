@@ -35,5 +35,10 @@
   "upscale": {
     "python_exe": "",
     "model_dir": ""
+  },
+
+  "_voice": "The voice clone recipe (8) runs in its own Python environment with torch and voxcpm. Put the path of that Python here, for example .venv-voice/Scripts/python.exe (.venv-voice/bin/python on Linux), and the recipe starts itself there. A relative path is taken from the root of the repo.",
+  "voice": {
+    "python_exe": ""
   }
 }

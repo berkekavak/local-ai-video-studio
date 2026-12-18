@@ -28,6 +28,9 @@ continue with a recipe that is listed as MISSING.
 | a character speaking with a given voice | `recipes/voice_reference.py --image x.png --voice v.wav --prompt-file p.txt --out x.mp4` | about 10 min for 5 s |
 | a rough previz clip turned into a scene | `recipes/blockout_to_scene.py --video b.mp4 --ref x.png --prompt-file p.txt --out x.mp4` | about 10 min for 3 s |
 | a person or head replaced in a clip | `recipes/character_swap.py --video v.mp4 --ref x.png --out x.mp4 [--subject head]` | 20-50 min for 5-8 s |
+| a new line spoken in a given voice (audio) | `recipes/voice_clone.py --voice v.wav --text "..." --out line.wav` | under a minute |
+| a character lip-syncing to that line | `recipes/voice_reference.py --image x.png --line-audio line.wav --prompt-file p.txt --out x.mp4` | about 10 min for 5 s |
+| a voice sample cut from a recording | `tools/prepare_voice.py --in rec.m4a --start 2 --end 14 --out voices/me.wav` | seconds |
 | a 1080p 60 fps master | `tools/finish.py --video x.mp4 --out x_1080p60.mp4` | 1-2 min |
 
 Every recipe prints `DONE -> <file>` at the end and appends wall time, peak
@@ -56,6 +59,26 @@ each folder has the exact command, prompt and inputs.
 6. **Report what was really measured.** Quote times from
    `output/measurements.jsonl`, not from this table.
 
+## Voice clone
+
+`voice_clone.py` is the one recipe that does not use ComfyUI. It needs the
+voice environment (README, "Voice clone setup"); `check_setup.py` prints
+`voice  : ready` when it is there.
+
+- The sample needs its exact words. `prepare_voice.py` writes a draft next to
+  the sample (`me.wav` -> `me.txt`); show the draft to the user and have them
+  correct it before you clone.
+- Make several takes (`--takes`, default 4). The recipe checks the words of
+  each take; the melody it cannot check, so tell the user which takes exist
+  and let them listen.
+- The voice model and a render do not fit on the GPU together. Run it before
+  ComfyUI loads a video model, or free ComfyUI first (`POST <comfyui>/free`).
+- For the video, pass the chosen wav as `--line-audio`, write the same line in
+  the prompt, and set `--frames` to the length of the line plus about a
+  quarter second.
+- If the user can record the line themselves, use that recording as
+  `--line-audio` instead of a clone.
+
 ## Prompt rules that matter most (details in docs/LESSONS.md)
 
 - One spoken line per shot, one speaker per shot. Write the line in quotes.
@@ -69,7 +92,7 @@ each folder has the exact command, prompt and inputs.
 
 ## Things you must not do
 
-- Do not use `character_swap` or `voice_reference` with the face or voice of a
+- Do not use `character_swap`, `voice_reference` or `voice_clone` with the face or voice of a
   real person unless the user says it is their own or that they have the
   person's permission. Do not use them on film, series or other footage the
   user has no rights to. If the request is unclear, ask.
@@ -81,8 +104,8 @@ each folder has the exact command, prompt and inputs.
 
 ```
 recipes/    one file per job, all take --prompt / --image / --out style arguments
-tools/      check_setup, download_models, make_blockout, finish
-src/        comfy_client, image_gen, video_gen, assemble, upscale, metrics, media, config
+tools/      check_setup, download_models, make_blockout, prepare_voice, finish
+src/        comfy_client, image_gen, video_gen, assemble, upscale, metrics, media, config, voice_env
 workflows/  ComfyUI API graphs (node ids are words; loaders are named after settings keys)
 config/     settings.example.json (copy to settings.json)
 examples/   one folder per recipe: command, prompt, inputs, output
